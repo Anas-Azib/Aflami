@@ -299,6 +299,8 @@ Source: `design/diagrams/Aflami_User_Story_Map.drawio`.
 
 - Given a team, when a member opens the team page, then each active member shows with their permission and all their film roles.
 - Given a member who holds two film roles, when the team page opens, then both roles appear.
+- Given the owner or a manager on the team page, when they give a member another film role, themselves included, then the role appears on the team page and in the next proposed credits.
+- Given a member with a wrong film role, when the owner or a manager removes it on the team page, then it disappears from the team page, and its credit line, Proposed or Approved, is removed with it.
 - *Related: FR-TEAM-01.*
 
 **US-TEAM-04 Character names for actors.** As an owner or manager, I want to set each actor's character name, so that the credits read "Reem as Noura".
@@ -499,12 +501,13 @@ Sources: `design/diagrams/Aflami_Use_Case_Diagram.drawio`, `design/diagrams/Afla
 > 1. The applicant opens the call's link.
 > 2. The system shows the film role, the description and the deadline.
 > 3. The applicant chooses Apply and writes a message, optionally adding a link to past work and a photo.
-> 4. The system checks that the call is still open and that this person has not applied to it before.
+> 4. The system checks that the call is still open, that this person has not applied to it before, and that they are not the project's owner or a manager.
 > 5. The system saves the application as Submitted and confirms it; a photo goes through UC-17 Upload a file.
 >
 > - Alternative flow 3a: the person is not signed in as a Creator; the system asks them to sign in or register as a Creator, then returns to the call.
 > - Exception 4a: the person already applied, or the call is closed; the system refuses.
 > - Exception 4b: the photo's type or size is not allowed; the system refuses and says why.
+> - Exception 4c: the person is the owner or a manager of the call's project; the system refuses and points to the team page, where they give themselves the film role (they decide the applications, so they cannot accept their own).
 >
 > Postcondition: one Submitted application for this person and call. Related: US-CST-03, US-CST-04, NFR-PRV-02.
 
@@ -678,7 +681,7 @@ Sources: `design/diagrams/Aflami_Use_Case_Diagram.drawio`, `design/diagrams/Afla
 | FR-PRJ-04 | Only the owner, a manager or a member with the Screenwriter film role shall upload a new script. | Must | Week 12 decision, US-PRJ-02 | Test |
 | FR-CST-01 | The system shall let the owner or a manager publish a casting call with a film role, description and deadline. | Must | UC-04 | Test |
 | FR-CST-02 | The system shall create a membership for the applicant when the owner or a manager accepts an application. | Must | US-CST-02, UC-06 | Test |
-| FR-TEAM-01 | The system shall let one member hold more than one film role in a project. | Must | Table review scenario | Test |
+| FR-TEAM-01 | The system shall let one member hold more than one film role in a project, and let the owner or a manager give a member another film role, or remove a wrong one together with its credit line, on the team page, their own included. | Must | Table review scenario | Test |
 | FR-TEAM-02 | The system shall let the owner or a manager invite a registered Aflami user; the invitation appears as a notification inside Aflami, and the user joins only after accepting. | Must | Week 11 decision, UC-07 | Test |
 | FR-TSK-01 | The system shall move a task only through To do, In progress and Done. | Must | UC-09 | Test |
 | FR-TSK-02 | Only the owner or a manager shall reopen a Done task; it returns to In progress. | Must | Week 12 decision | Test |

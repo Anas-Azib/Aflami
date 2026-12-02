@@ -138,7 +138,7 @@ We choose teams that meet all of these:
 - Arabic-speaking members, with at least one person on a phone and one on a computer.
 - A film that will be on YouTube, public or unlisted, with embedding allowed (risk R-17).
 
-We contact student film teams and university film clubs before CPIT-499 starts, and confirm two teams in its first weeks. A third team is kept in reserve (risk R-06). The reports name teams by type only (for example, "a student team of five"), to protect their privacy.
+We contact student film teams and university film clubs before CPIT-499 starts, and confirm two teams in its first weeks. A third team is kept in reserve (risk R-06). The team that runs the first integrated trial in week 8 is neither of the two evaluation teams nor the reserve, so every evaluation owner is new to Aflami (NFR-USA-02). The reports name teams by type only (for example, "a student team of five"), to protect their privacy.
 
 ### 5.3 The steps we observe
 
@@ -166,7 +166,7 @@ One of us observes and takes notes. We help only when a person asks, or after th
 
 | Measure | How we collect it | Checks |
 | --- | --- | --- |
-| Time per step | The observer's timer in the sessions; between sessions, the times Aflami saves (activity log, task dates) | Success criterion |
+| Time per step | The observer's timer in the sessions; between sessions, the times Aflami saves (activity log, task dates) | Descriptive: it shows the slowest steps; no target in version 1 |
 | Completion without help | For each step and person: done alone, done after a hint, done with help, or not done | Success criterion, NFR-USA-02 |
 | Errors | The observer's notes and the server's error log. Each error is critical (data lost, private data seen, or a step that cannot be finished), major (the person needs help) or minor (the person recovers alone) | Success criterion |
 | Device | Whether each step was done on a phone or a computer | NFR-USA-01 |
@@ -181,8 +181,10 @@ One of us observes and takes notes. We help only when a person asks, or after th
 | 2 | First-time owners who create the project and publish a casting call without help (NFR-USA-02) | Both owners |
 | 3 | Steps done without help, across all attempts | At least 80% |
 | 4 | Critical errors | None |
-| 5 | Average SUS score | At least 68, the usual average for SUS (reference 9) |
+| 5 | SUS score: each participant's score, the median and the mean | Mean of at least 68, the usual average for SUS (reference 9) |
 | 6 | AI drafts accepted as they are or with minor edits (Should, only if built) | Roles and casting ad 70%, tasks 60%, title and description 70% |
+
+Time per step has no target: it is a descriptive measure that shows which steps are slowest, so we know what to fix first.
 
 ### 5.7 Before the evaluation
 
@@ -193,6 +195,7 @@ One of us observes and takes notes. We help only when a person asks, or after th
 
 - The final report gives the results per team and per step: time, completion without help, errors and the SUS score, with what we fixed after each team.
 - If a team stops halfway, we report the steps it finished as they are, and the reserve team takes its place (R-06).
+- The SUS results show each participant's score, the median and the mean. With about 8 to 10 participants, they describe these two teams and are not generalised to all filmmakers.
 - The screen is recorded only with consent. The notes keep no email addresses, and the recordings are deleted after the final report.
 
 ## 6 Plan and timeline
