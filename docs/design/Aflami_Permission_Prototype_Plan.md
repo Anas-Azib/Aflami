@@ -5,7 +5,7 @@ Prof. Adeeb recommended a very small prototype that checks permissions, to find 
 | Field | Value |
 | --- | --- |
 | Owner | Anas |
-| Plan task | 32, optional, two working days |
+| Plan task | 32, optional, two working days; moved to CPIT-499 week 1 (supervisor's review, week 14) |
 | Based on | SD-4 and its rules table; DD-03 (one check that refuses by default); hosting setup checklist (hosting plan, section 1.1) |
 | Requirements | FR-ACC-02, FR-ACC-03, FR-FILM-02, FR-FILM-03, NFR-MNT-01 |
 | Risks it reduces | R-02 (setting up the stack takes longer than planned), R-03 (a permission bug exposes another project's data) |
@@ -36,7 +36,7 @@ Each cell is one automated test: Yes means the guard allows the action, No means
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Open Q's published film page (Public) | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Open the Draft project P (Member) | No | No | No | Yes | Yes | Yes | Yes | No | Yes |
-| Apply to P's Open casting call (Creator) | No | No | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Apply to P's Open casting call (Creator, not P's owner or a manager) | No | No | Yes | Yes | Yes | No | No | Yes | Yes |
 | Get a link to upload the script (Screenwriter) | No | No | No | No | Yes | Yes | Yes | No | No |
 | Edit the film details (Manager) | No | No | No | No | No | Yes | Yes | No | No |
 | Publish the film page (Owner) | No | No | No | No | No | No | Yes | No | No |
@@ -55,11 +55,11 @@ That is 72 tests. Four more check what the table cannot show:
 - **Locally:** the tests run against a test database with the seed data.
 - **GitHub Actions:** the tests run on every pull request, and branch protection on `main` requires them to pass.
 - **Vercel and Supabase:** the API is deployed as one function in the same region as the Supabase project, connected through the pooler on port 6543 with prepared statements off (setup checklist, steps 1 and 2). Every key is kept in Vercel's and GitHub's settings only, and `.gitignore` lists `.env` files (step 3, NFR-SEC-07).
-- **The database library** is chosen while building the prototype and recorded in the design document as DD-25, with why it was chosen and what was not.
+- **The database library** is chosen while building the prototype and recorded in the design document as DD-26, with why it was chosen and what was not.
 
 ## 5 Steps
 
-The prototype is time-boxed to two working days. It is optional (plan task 32), so it never delays the final presentation.
+The prototype is time-boxed to two working days in CPIT-499 week 1, as the supervisor advised in week 14, so it never takes time from the CPIT-498 slides, rehearsals and report.
 
 1. Create the Supabase project and the Vercel project in one region, following the setup checklist.
 2. Start the NestJS API with the five tables and the seed data, and deploy it once.
@@ -76,5 +76,5 @@ The prototype is time-boxed to two working days. It is optional (plan task 32), 
 ## 7 What it leaves in the repository
 
 - `prototype/permission-check/`: the code, a README that says how to run it, and `RESULT.md` with the result.
-- Updates to the setup checklist (hosting plan 1.1), DD-25 in the design document, and R-02 and R-03 reviewed in the next weekly update.
+- Updates to the setup checklist (hosting plan 1.1), DD-26 in the design document, and R-02 and R-03 reviewed in the next weekly update.
 - The guard, the rules table and the tests carry into CPIT-499 weeks 1 to 4 (proposal, section 6.2); the rest of the prototype is thrown away.

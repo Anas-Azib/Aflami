@@ -18,7 +18,7 @@ This document shows how Aflami version 1 will be built. The [Aflami Software Req
 - The names match the SRS: table names, state names and role names (Owner, Manager, Member, Applicant, Viewer).
 - Section 8 lists the first drafts of the screen designs, kept in `design/wireframes/`.
 
-**Design decisions.** Sections 1, 2 and 3 end with the decisions behind their design, numbered DD-01 to DD-24. Each gives why we chose it, what we did not choose, and the cost we accept, so a reviewer can check the reasoning and the slides can refer to a decision by its number.
+**Design decisions.** Sections 1, 2 and 3 end with the decisions behind their design, numbered DD-01 to DD-25. Each gives why we chose it, what we did not choose, and the cost we accept, so a reviewer can check the reasoning and the slides can refer to a decision by its number.
 
 ## 1 Architecture: components and deployment
 
@@ -208,7 +208,7 @@ A member's film roles, a casting call's role, an invitation's role and a credit'
 | API, every request that carries a role | Refuses a value that is not on the list, before any service runs |
 | `CastingService.publishCall`, `editCall` | Saves the call's role |
 | `InvitationService.invite` | Saves the role offered |
-| `MembershipService.addMember`, `addFilmRole` | Saves a member's roles; accepts a character name only with `ACTOR` |
+| `MembershipService.addMember`, `addFilmRole`, `giveFilmRole`, `removeFilmRole` | Saves a member's roles; accepts a character name only with `ACTOR`; `giveFilmRole` and `removeFilmRole` are the team page's actions, for the owner or a manager, their own roles included; removing a role also removes its credit lines, Proposed or Approved (`CreditService.removeForRole`, DD-25) |
 | `ApplicationService.accept` | Passes the call's role to `MembershipService.addMember` |
 | `CreditService.proposeFromTeam`, `edit` | Copies each member's roles into the credits and orders them by the list, then by when each person joined; an edit can change a credit's role |
 | `PermissionGuard.canAct` | For a script upload (`ScriptService.upload`), allows a member who holds `SCREENWRITER` (FR-PRJ-04) |
@@ -304,10 +304,10 @@ Sources: `design/diagrams/Aflami_Class_Diagram.drawio`, `design/diagrams/Aflami_
 | CastingService | Casting and team | publishCall(project, data, actor): CastingCall; editCall(call, data, actor): void; closeCall(call, actor): void |
 | ApplicationService | Casting and team | submit(call, applicant, data): Application; shortlist(app, actor): void; unshortlist(app, actor): void; accept(app, actor): Membership; reject(app, actor): void |
 | InvitationService | Casting and team | invite(project, email, filmRole, actor): Invitation; accept(inv, user): Membership; decline(inv, user): void |
-| MembershipService | Casting and team | addMember(project, user, filmRole): Membership; addFilmRole(membership, filmRole, character): MemberRole; setPermission(membership, permission, actor): void; leave(membership): void (Should) |
+| MembershipService | Casting and team | addMember(project, user, filmRole): Membership; addFilmRole(membership, filmRole, character): MemberRole; giveFilmRole(membership, filmRole, character, actor): MemberRole; removeFilmRole(memberRole, actor): void; setPermission(membership, permission, actor): void; leave(membership): void (Should) |
 | AnnouncementService | Casting and team | post(project, title, body, actor): Announcement (notifies every active member) |
 | TaskService | Tasks | create(project, data, actor): Task; assign(task, owner, actor): void; updateStatus(task, status, user): void; reopen(task, actor): void; attach(task, fileKeyOrUrl, user): TaskAttachment |
-| CreditService | Film page | proposeFromTeam(project, actor): Credit[] (in the order of the film role list); add(project, data, actor): Credit (someone without an Aflami account, Should); edit(credit, data, actor): void; approve(credit, actor): void; remove(credit, actor): void (a Proposed line only) |
+| CreditService | Film page | proposeFromTeam(project, actor): Credit[] (in the order of the film role list); add(project, data, actor): Credit (someone without an Aflami account, Should); edit(credit, data, actor): void; approve(credit, actor): void; remove(credit, actor): void (a Proposed line only); removeForRole(membership, filmRole): void (on the "film role removed" event, DD-25) |
 | RatingService | Film page | rate(project, user, stars): Rating (Should); react(project, user, value): Reaction (Should) |
  
 *The use cases' supporting steps map onto these methods: UC-17 Upload a file is `FileService.uploadLink`, after which the browser uploads the file itself, UC-20 Notify a user is `NotificationService.notify`, UC-21 Add a team member is `MembershipService.addMember`, and UC-22 Check permission is `PermissionGuard.canAct`.*
@@ -344,7 +344,13 @@ Sources: `design/diagrams/Aflami_Class_Diagram.drawio`, `design/diagrams/Aflami_
 - *Not chosen:* one diagram with everything, or one diagram per module, which would hide the links between modules.
 - *Cost we accept:* some classes appear in more than one diagram, so a change must be made in each.
 
-Covers: FR-ACC-02, FR-ACC-03, FR-CST-01, FR-CST-02, FR-TEAM-02, FR-TSK-01, FR-TSK-02, FR-FILM-01, FR-FILM-03.
+**DD-25 A removed film role takes its credit lines with it, through an event.**
+
+- *Why:* a wrong film role must not stay in the credits (week 14). The Film page module already reads the team, so if `MembershipService` called `CreditService`, the two modules would call each other (DD-02, NFR-MNT-02). Instead, `MembershipService.removeFilmRole` publishes a "film role removed" event, and `CreditService.removeForRole`, in the Film page module, deletes that member's lines for that role, Proposed or Approved, before the request answers. If deleting the lines fails, the role is not removed. The removal is written to the activity log.
+- *Not chosen:* `MembershipService` calling `CreditService` directly, which makes the modules call each other; a database rule that deletes the lines, which hides the logic away from the code and its tests; leaving the lines to be removed by hand, which lets a wrong role reach the public page.
+- *Cost we accept:* one event to follow when reading the code, and NestJS's event library to set up at the start of CPIT-499.
+
+Covers: FR-ACC-02, FR-ACC-03, FR-CST-01, FR-CST-02, FR-TEAM-01, FR-TEAM-02, FR-TSK-01, FR-TSK-02, FR-FILM-01, FR-FILM-03.
  
 ## 4 Main workflow (activity diagram)
 
@@ -477,17 +483,17 @@ Participants: Signed-in user or visitor, Web app, a service of any module, Permi
 | Level | Who | Actions |
 | --- | --- | --- |
 | Public | Anyone, without an account | Open a published film page, or an Open casting call's link |
-| Creator | A signed-in Creator | Apply to an Open call (UC-05); rate a published film, unless on its team (UC-14, Should) |
+| Creator | A signed-in Creator | Apply to an Open call, unless they are the owner or a manager of its project (UC-05); rate a published film, unless on its team (UC-14, Should) |
 | Member | An ACTIVE member | Open the project, its team, tasks and credits; open the script through a link that expires; start and finish their own tasks; attach files |
 | Screenwriter | An ACTIVE member with the Screenwriter film role, a Manager or the Owner | Upload the script (FR-PRJ-04) |
-| Manager | A Manager or the Owner | Casting calls; applications; invitations; create, assign and reopen tasks; credits; film details; announcements; the activity log |
+| Manager | A Manager or the Owner | Casting calls; applications; invitations; giving and removing film roles on the team page, their own included; create, assign and reopen tasks; credits; film details; announcements; the activity log |
 | Owner | The Owner only | Publish, hide and show the film page; give or remove manager rights |
 
-*A permission comes only from memberships. `projects.created_by` records who created the project, for history; the guard never reads it, so the two cannot disagree. A LEFT membership counts as none. Should features take the level of the area they belong to.*
+*A permission comes only from memberships. `projects.created_by` records who created the project, for history; the guard never reads it, so the two cannot disagree. A LEFT membership counts as none. Should features take the level of the area they belong to. The owner and the managers of a project cannot apply to its casting calls, because they decide the applications; they give themselves a film role on the team page (`MembershipService.giveFilmRole`), as the supervisor advised in week 14.*
 
-The [permission prototype plan](Aflami_Permission_Prototype_Plan.md) turns this table into 76 automated tests on the real stack, before CPIT-499.
+The [permission prototype plan](Aflami_Permission_Prototype_Plan.md) turns this table into 76 automated tests on the real stack, in CPIT-499 week 1.
 
-Covers: FR-ACC-02, FR-ACC-03, FR-PRJ-04, FR-FILM-02, FR-FILM-03, NFR-PRV-01, NFR-PRV-05, NFR-SEC-05, NFR-MNT-01.
+Covers: FR-ACC-02, FR-ACC-03, FR-PRJ-04, FR-TEAM-01, FR-FILM-02, FR-FILM-03, NFR-PRV-01, NFR-PRV-05, NFR-SEC-05, NFR-MNT-01.
 
 ## 7 Diagram checklist and consistency checks
  

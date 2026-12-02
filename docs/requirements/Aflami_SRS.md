@@ -691,7 +691,7 @@ Sources: `design/diagrams/Aflami_Use_Case_Diagram.drawio`, `design/diagrams/Afla
 | ID | Requirement | Priority | Source | Verification |
 | --- | --- | --- | --- | --- |
 | NFR-USA-01 | The interface shall be in Arabic, right to left, on phone and desktop screens. | Must | Scope | Inspection |
-| NFR-USA-02 | A first-time owner shall create a project and publish a casting call without help. | Should | Evaluation plan | Test with the evaluation teams |
+| NFR-USA-02 | A first-time owner shall create a project and publish a casting call without help. | Must | Evaluation plan | Test with the evaluation teams |
 | NFR-USA-03 | Arabic shall be the default language, and a switch shall change the interface to English and back. | Must | Scope | Test |
 | NFR-USA-04 | The language switch shall change only the interface (menus, buttons and system messages); what users write shall be shown as written and never translated. | Must | Decision, 16 Nov | Inspection |
 | NFR-USA-05 | Arabic, English and mixed text in names, titles, tasks and credits shall be saved and shown in the right direction, with no broken letters. | Must | Arabic-first scope | Test with Arabic sample data |
@@ -747,7 +747,7 @@ Sources: `design/diagrams/Aflami_Use_Case_Diagram.drawio`, `design/diagrams/Afla
 | NFR-PRV-01 | Privacy | A project's script shall be visible only to its active members. | Must | Test |
 | NFR-PRV-02 | Privacy | Public pages (film pages and casting call links) shall show names, film roles and credits only, never email addresses. | Must | Test |
 | NFR-PRV-03 | Privacy | A person shall accept the terms of use and privacy policy before the account is created. | Must | Test |
-| NFR-PRV-04 | Privacy | A user's personal data shall be deleted when they ask; until "Delete my account" is built, the team deletes it by hand. | Should | Demonstration |
+| NFR-PRV-04 | Privacy | A user's personal data shall be deleted when they ask; until "Delete my account" is built, the team deletes it by hand. | Must | Demonstration |
 | NFR-PRV-05 | Privacy | An application shall be visible only to the applicant and to the owner and managers of that project. | Must | Test |
 | NFR-PRV-06 | Privacy | Personal files and records shall be deleted on the schedule in section 3.5. | Must | Test |
 | NFR-REL-01 | Reliability | The database shall be exported automatically once a day; the export shall be encrypted and kept outside the public repository. | Must | Inspection |
@@ -808,7 +808,7 @@ This matrix ties every Must requirement to its user story, use case, diagrams an
 | FR-PRJ-04 | US-PRJ-02 | UC-02, UC-22 | SD-4; State 4; ERD: member_roles | Test: a member with the Screenwriter film role uploads the script; another member is refused |
 | FR-CST-01 | US-CST-01 | UC-04 | Activity; State 1 and overview; Class 2: CastingService; ERD: casting_calls | Test: a past deadline is refused; a valid call is Open with a public link |
 | FR-CST-02 | US-CST-02 | UC-06, UC-21 | SD-1; Activity; State 1; Class 2; ERD: applications, memberships | Integration test: accept creates one membership |
-| FR-TEAM-01 | US-TEAM-03 | UC-06, UC-21 | SD-1; Class 2: MembershipService.addFilmRole; ERD: member_roles | Test: accepting an active member for a second film role adds the role, not a second membership |
+| FR-TEAM-01 | US-TEAM-03 | UC-06, UC-21 | SD-1; SD-4; Class 2: MembershipService.addFilmRole, giveFilmRole, removeFilmRole; Class 3: CreditService.removeForRole; State 1, 3 and overview; ERD: member_roles | Test: accepting an active member for a second film role adds the role, not a second membership; the owner gives themselves the Director role on the team page; a wrong role removed there no longer shows on the team page or in the credits |
 | FR-TEAM-02 | US-TEAM-01, US-TEAM-02, US-ACC-07 | UC-07, UC-13 | State 1 and overview; Class 2: InvitationService; ERD: invitations | Test: an email with no account is refused; accepting the invitation adds the member |
 | FR-TSK-01 | US-TSK-02 | UC-09 | SD-2; Activity; State 2; Class 3: TaskService | Test: To do to Done and any step back are refused; only the task's owner moves it |
 | FR-TSK-02 | US-TSK-03 | UC-16 | SD-2; State 2; Class 3: TaskService.reopen | Test: a member, even the task's owner, cannot reopen; a manager's reopen returns it to In progress |
@@ -816,6 +816,7 @@ This matrix ties every Must requirement to its user story, use case, diagrams an
 | FR-FILM-02 | US-FILM-05 | UC-12 | SD-3; SD-4 (Public rule); Activity; State 4 | Test: a visitor opens a published page; a draft or hidden page shows that the film is not available |
 | FR-FILM-03 | US-FILM-03 | UC-11 | SD-3; SD-4; Activity; State 3 and 4; Class 3: ProjectService.publish | Test: a manager's publish is refused; a missing YouTube link or an unapproved credit is listed |
 | NFR-USA-01 | US-ACC-08 | — | Screen designs 1 to 17 and V1 to V5 | Inspection: every screen in Arabic, right to left, on a phone and a desktop |
+| NFR-USA-02 | US-PRJ-01, US-CST-01 | UC-02, UC-04 | Screen designs 3 and 6 | Test with the evaluation teams: each first-time owner creates the project and publishes a casting call without help (proposal 5.3, steps 1 and 2) |
 | NFR-USA-03 | US-ACC-08 | — | ERD: user_settings | Test: a new account starts in Arabic; the switch changes the interface and follows the user to another device |
 | NFR-USA-04 | US-ACC-08 | — | Design document 2.1: film roles as interface labels | Inspection: what teams write is shown as written in both languages |
 | NFR-USA-05 | — | — | — | Test with Arabic, English and mixed sample data in names, titles, tasks and credits |
@@ -830,6 +831,7 @@ This matrix ties every Must requirement to its user story, use case, diagrams an
 | NFR-PRV-01 | US-ACC-06 | UC-22 | SD-4; ERD: scripts | Test: a non-member, or a member who left, cannot open the script |
 | NFR-PRV-02 | US-CST-03, US-FILM-05 | UC-05, UC-12 | SD-3; State 1 and 4 | Test: the public film page and the call link show no email address |
 | NFR-PRV-03 | US-ACC-01, US-ACC-09 | UC-01 | — | Test: registering without accepting the terms is refused |
+| NFR-PRV-04 | US-ACC-09 | — | ERD: users and the tables that point to them; SRS 3.5 | Demonstration: a person's data deleted by hand on their request, before the final report |
 | NFR-PRV-05 | US-CST-02, US-CST-04 | UC-06 | SD-4; State 1 | Test: a member without manager rights cannot list the applications |
 | NFR-PRV-06 | — | — | State 1: photo deletion; Component: daily cleanup | Test: the daily job deletes a not-accepted applicant's photo 30 days after the call closes |
 | NFR-REL-01 | — | — | Deployment: `aflami-backups` | Inspection: the daily export runs and opens only with the key |

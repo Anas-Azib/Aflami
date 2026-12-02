@@ -54,9 +54,10 @@ Aflami has three kinds of user. A **Visitor** has no account and watches publish
 
 - The second permission level is called **Manager**, not director, so it never clashes with the film role Director. A project can have several managers.
 - Accounts are **Viewer** or **Creator**, chosen on its own screen at sign-up; a Viewer can become a Creator later. Visitors watch published pages without an account.
-- **Invitations** to people already on Aflami were added beside casting calls, and any Creator can apply to a casting call.
+- **Invitations** to people already on Aflami were added beside casting calls. Any Creator can apply to a casting call, except the project's owner and managers, who give themselves film roles on the team page (supervisor's review, week 14).
 - A credit is **Proposed** or **Approved**; the public page shows the approved credits. There is no separate "Published" state for a credit.
 - The **star rating** moved from Must to Should (supervisor's review, Nov 24), because it is outside the main journey. **Series** are stored in the database from version 1, and the series pages are Should.
+- Two non-functional requirements became **Must** (supervisor's review, week 14): a first-time owner works without help (NFR-USA-02), and a person's data is deleted on request, by hand in version 1 (NFR-PRV-04).
 - **AI drafts** from the script (roles and casting ad, tasks, title and description) are Should features, as the supervisor confirmed in week 13. A person approves, edits or rejects every draft.
 - **Hosting** is decided: Supabase, Vercel and GitHub Actions on free plans, with an encrypted daily backup kept in a private repository (section 7).
 - The review of similar products grew to 13 products, including Saudi and Arabic platforms (section 2).
@@ -97,9 +98,9 @@ Each feature has one of three levels. **Must** is part of version 1, and the CPI
 
 | Area | Must (summary) |
 | --- | --- |
-| Accounts | Registration and sign-in with the account type; Owner, Manager and Member levels; notifications inside the site; my projects; change password |
+| Accounts | Registration and sign-in with the account type; Owner, Manager and Member levels; notifications inside the site; my projects; change password; deleting a person's data on request (by hand in version 1) |
 | Projects and scripts | Create a project and upload the script (only the newest is kept); edit the project details |
-| Casting and team | Casting calls with a public link; apply with a photo or a demo-reel link; shortlist, accept or reject; invitations; team page with film roles |
+| Casting and team | Casting calls with a public link; apply with a photo or a demo-reel link; shortlist, accept or reject; invitations; team page with film roles, where the owner or a manager gives or removes film roles, their own included |
 | Tasks | Create, assign and update tasks; reopen a done task; task attachments |
 | Film page and credits | Credits proposed from the team, edited and approved; film page with the YouTube video, synopsis, details and credits; only the owner publishes; hide or show at any time |
 | Interface | Arabic, right to left, on phone and desktop; an Arabic and English switch for the interface only; terms of use, privacy policy, help |
@@ -116,7 +117,7 @@ CPIT-498 produced the full design of version 1. The SRS (ISO/IEC/IEEE 29148) hol
 - **Data model.** 18 tables in a crow's-foot ERD: 16 Must and 2 Should (ratings and reactions). The unique rules sit in the database, such as one membership per person and project. Every project has episodes and a film has exactly one, so series need no change to the tables later. The 25 film roles form a fixed list in credit order.
 - **Permissions.** Every request passes one check, `PermissionGuard.canAct`, which refuses by default. A permission comes only from the person's membership in that project (sequence diagram SD-4 and its rules table).
 - **Behaviour.** Three class diagrams with the services and their methods; the activity diagram of the main workflow; five state diagrams drawn as journeys, from a new project to a published film page; and four sequence diagrams (accept an applicant, assign a task, approve credits and publish, check a permission).
-- **Design decisions.** DD-01 to DD-24 record why each choice was made, what we did not choose, and the cost we accept.
+- **Design decisions.** DD-01 to DD-25 record why each choice was made, what we did not choose, and the cost we accept.
 - **Screens.** First drafts of 23 screens and the colour sheet are in `design/wireframes/` (SDD section 8). They are refined in CPIT-499, with the phone layouts.
 
 ![Aflami component diagram](../../design/exports/Aflami_Component_Diagram.png)
@@ -205,7 +206,7 @@ CPIT-498 covers the requirements, the design and the plan. CPIT-499 covers build
 | 11 | GitHub repository and weekly plan; the table decisions (invitations, the Manager level, keeping only the newest script) | Both | Done |
 | 12 | Version 1 scope; SRS: user stories, use cases and their diagrams, non-functional requirements; ERD; search log and platform comparison | Both | Done |
 | 13 | Component and deployment diagrams; class diagrams; sequence diagrams SD-1 to SD-4; activity and state diagrams; hosting and risks; traceability matrix; first screen designs; evaluation plan; this revised proposal | Both | Done |
-| 14 | Supervisor's feedback applied; a small permission prototype (optional); slides and two timed rehearsals; final presentation | Both | Planned |
+| 14 | Supervisor's feedback applied; slides and two timed rehearsals; the CPIT-498 report; final presentation | Both | Planned |
 
 ### 6.2 CPIT-499: build, test and evaluate
 
@@ -214,9 +215,9 @@ We build the whole Must journey first, thinly, from creating a project to publis
 | Weeks | Phase | Work | Owner |
 | --- | --- | --- | --- |
 | 1 to 2 | Setup | Hosting set up with the setup checklist; the database created from the ERD; the web app's frame: Arabic right to left, the language switch, the colours from the screen designs | Anas (hosting, database), Abdullah (web app frame) |
-| 1 to 4 | Accounts, permissions and projects | Registration and sign-in, account types, `PermissionGuard` with automated permission tests on every pull request, projects and the script upload | Anas |
+| 1 to 4 | Accounts, permissions and projects | The permission prototype first (week 1; its plan is in the design folder); then registration and sign-in, account types, `PermissionGuard` with automated permission tests on every pull request, projects and the script upload | Anas |
 | 3 to 7 | Casting, team, tasks and film page | Casting calls and applications, invitations, the team page, tasks, credits and the film page | Abdullah |
-| 8 | First integrated trial | One team runs the whole journey; we fix what it finds | Both |
+| 8 | First integrated trial | A team that is neither evaluation team nor the reserve runs the whole journey; we fix what it finds | Both |
 | 9 | Complete and check | The remaining Must features; the phone and right-to-left checklist; the load test | Both |
 | 10 to 12 | Evaluation | Two real teams use Aflami end to end (section 5) | Both |
 | 13 to 14 | Final report and presentation | Results, fixes and the final documents | Both |
@@ -237,7 +238,7 @@ We found 17 risks (R-01 to R-17) and scored each by likelihood and impact. These
 | ID | Risk | How we prevent it | Owner |
 | --- | --- | --- | --- |
 | R-01 | The build takes longer than CPIT-499 allows | Build the whole Must journey first, thinly, then deepen it; keep the Must, Should and Future levels; track the weekly plan in every update | Both |
-| R-02 | Setting up the stack takes longer than planned | The permission prototype in week 14 runs on the real stack and hosting; the setup checklist covers the known traps | Anas |
+| R-02 | Setting up the stack takes longer than planned | The permission prototype in CPIT-499 week 1 runs on the real stack and hosting; the setup checklist covers the known traps | Anas |
 | R-03 | A permission bug lets a person see or change another project's data | One permission check that refuses by default; automated permission tests on every pull request; unique rules in the database | Anas |
 | R-04 | One student is unavailable for weeks | Every module has an owner, the other student reviews each pull request, and the design document describes every module | Both |
 | R-05 | GitHub stops the daily workflow after 60 days without activity, so the backups stop | Anas keeps the repository active during breaks, and the workflow page is checked in every weekly update | Anas |
