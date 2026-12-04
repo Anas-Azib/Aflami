@@ -1,0 +1,321 @@
+/* Aflami theme: red is Aflami's own colour; every section has a colour of its own, chosen for its meaning,
+   and on entering a section that colour merges with the red.
+   Two switches on any .af element: data-appearance (ink | paper) and data-section (which section's colour).
+
+   Sections and their colours (the order of the rainbow):
+     main      red     passion, courage            Aflami itself: sign in, notifications, settings
+     tasks     orange  enthusiasm, energy          tasks
+     viewer    yellow  joy, cheerfulness           viewers and visitors: home, film page, library
+     projects  green   growth, balance             my projects, a project's overview, script and team
+     casting   blue    trust, communication        casting calls, applying, reviewing applications
+     film      indigo  wisdom, reflection          credits, publishing the film page, the activity log
+     profile   violet  creativity, imagination     a creator's profile */
+
+/* ---------- 1. Scale ---------- */
+.af {
+  --font: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  --font-slate: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace; /* digits and Latin codes only, never Arabic */
+
+  --t-slate: .6875rem;  --t-micro: .75rem;  --t-caption: .8125rem;  --t-body: .9375rem;
+  --t-lead: 1.0625rem;  --t-title: 1.25rem;
+  --t-h3: clamp(1.375rem, 1.28rem + .45vw, 1.625rem);
+  --t-h2: clamp(1.75rem, 1.42rem + 1.6vw, 2.5rem);
+  --t-h1: clamp(2.25rem, 1.8rem + 2.2vw, 3.5rem);
+
+  /* Arabic needs more room than Latin: tall marks above, deep tails below */
+  --lh-display: 1.18;  --lh-tight: 1.28;  --lh-snug: 1.45;  --lh-body: 1.7;  --lh-prose: 1.9;
+
+  --r-xs: 6px;  --r-sm: 10px; --r-md: 16px;  --r-lg: 24px;  --r-xl: 34px;  --r-pill: 999px;
+  --gutter: clamp(16px, 2.2vw, 32px);  --tap: 44px;
+
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-liquid: cubic-bezier(.32, .72, 0, 1);
+  --ease-bounce: cubic-bezier(.34, 1.42, .64, 1);
+  --fast: 160ms;  --base: 320ms;  --slow: 620ms;  --flow: 900ms;
+
+  font-family: var(--font);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  background: var(--canvas);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--flow) var(--ease-liquid), color var(--flow) var(--ease-liquid);
+}
+
+/* ---------- 2. Appearance: ink (dark, the default) and paper (light) ---------- */
+.af {
+  color-scheme: dark;
+  --canvas: #0a0a0d;  --canvas-deep: #060608;
+  --surface: #101014; --surface-2: #16161c; --surface-3: #1f1f26;
+  --line: rgba(255,255,255,.08);  --line-strong: rgba(255,255,255,.17);  --line-bright: rgba(255,255,255,.30);
+  --text: #f3f3f5;  --text-2: #a8a8b2;  --text-3: #8b8b96;  --text-inverse: #0a0a0d;
+  --veil: rgba(4,4,6,.72);
+  --atmosphere: .17;
+  --shadow-md: 0 14px 40px rgba(0,0,0,.55);
+  --glass: rgba(20,20,26,.62);  --glass-line: rgba(255,255,255,.10);
+  --glass-blur: 22px;  --glass-sat: 190%;  --glass-bright: 1.08;  --glass-spec: .10;  --glass-rim: .16;
+  /* problems only, always with an icon and a word, because red is also Aflami's own colour */
+  --danger: #ff7a70;
+}
+.af[data-appearance="paper"] {
+  color-scheme: light;
+  --canvas: #fbfbf9;  --canvas-deep: #f2f2ee;
+  --surface: #ffffff; --surface-2: #f5f5f2; --surface-3: #eaeae5;
+  --line: rgba(12,12,16,.10);  --line-strong: rgba(12,12,16,.20);  --line-bright: rgba(12,12,16,.34);
+  --text: #101014;  --text-2: #55555f;  --text-3: #66666f;  --text-inverse: #ffffff;
+  --veil: rgba(250,250,248,.82);
+  --atmosphere: .13;
+  --shadow-md: 0 12px 34px rgba(16,16,26,.11);
+  --glass: rgba(255,255,255,.72);  --glass-line: rgba(12,12,16,.08);
+  --glass-blur: 22px;  --glass-sat: 180%;  --glass-bright: 1.02;  --glass-spec: .60;  --glass-rim: .75;
+  --danger: #b42318;
+}
+
+/* ---------- 3. Red, Aflami's own colour: four roles ----------
+   --brand the hue (glows, the logo, the merge)  --brand-text as text  --brand-fill a button  --on-brand its label */
+.af { --brand: #f5453c; --brand-text: #ff6f66; --brand-fill: #ff5a50; --on-brand: #17090a; }
+.af[data-appearance="paper"] { --brand-text: #c22b26; --brand-fill: #c22b26; --on-brand: #ffffff; }
+
+/* ---------- 4. Section colours: the same four roles as --accent ----------
+   A hue never changes between dark and light; only the tones that carry text and labels do. */
+.af, .af[data-section="main"], .af [data-section="main"] { --accent: #f5453c; --accent-text: #ff6f66; --accent-fill: #ff5a50; --on-accent: #17090a; }
+.af[data-section="tasks"],    .af [data-section="tasks"]    { --accent: #ff8a1f; --accent-text: #ffa64a; --accent-fill: #ff9a2e; --on-accent: #211200; }
+.af[data-section="viewer"],   .af [data-section="viewer"]   { --accent: #ffc933; --accent-text: #ffd455; --accent-fill: #ffd233; --on-accent: #1d1600; }
+.af[data-section="projects"], .af [data-section="projects"] { --accent: #34c77b; --accent-text: #5cd68f; --accent-fill: #4ed07e; --on-accent: #04170c; }
+.af[data-section="casting"],  .af [data-section="casting"]  { --accent: #2f95f0; --accent-text: #5fb2ff; --accent-fill: #45a8ff; --on-accent: #04121f; }
+.af[data-section="film"],     .af [data-section="film"]     { --accent: #6b74e8; --accent-text: #949bff; --accent-fill: #7d8cff; --on-accent: #090b22; }
+.af[data-section="profile"],  .af [data-section="profile"]  { --accent: #a560f0; --accent-text: #c98dff; --accent-fill: #be7bff; --on-accent: #16081f; }
+
+/* paper: no hue reaches 4.5:1 against white, so text tones darken; orange and yellow keep a bright fill and a dark label */
+.af[data-appearance="paper"], .af[data-appearance="paper"][data-section="main"], .af[data-appearance="paper"] [data-section="main"] { --accent-text: #c22b26; --accent-fill: #c22b26; --on-accent: #ffffff; }
+.af[data-appearance="paper"][data-section="tasks"],    .af[data-appearance="paper"] [data-section="tasks"]    { --accent-text: #96500a; --accent-fill: #f08300; --on-accent: #201200; }
+.af[data-appearance="paper"][data-section="viewer"],   .af[data-appearance="paper"] [data-section="viewer"]   { --accent-text: #765d00; --accent-fill: #f5c518; --on-accent: #1c1600; }
+.af[data-appearance="paper"][data-section="projects"], .af[data-appearance="paper"] [data-section="projects"] { --accent-text: #1c7541; --accent-fill: #1f7a43; --on-accent: #ffffff; }
+.af[data-appearance="paper"][data-section="casting"],  .af[data-appearance="paper"] [data-section="casting"]  { --accent-text: #0f62b8; --accent-fill: #0f62b8; --on-accent: #ffffff; }
+.af[data-appearance="paper"][data-section="film"],     .af[data-appearance="paper"] [data-section="film"]     { --accent-text: #3a44b5; --accent-fill: #3a44b5; --on-accent: #ffffff; }
+.af[data-appearance="paper"][data-section="profile"],  .af[data-appearance="paper"] [data-section="profile"]  { --accent-text: #7b2daf; --accent-fill: #7b2daf; --on-accent: #ffffff; }
+
+/* ---------- 5. Derived roles: on the root AND on every nested section,
+   because a custom property inherits its computed value, not its formula ---------- */
+.af, .af [data-section] {
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, transparent);
+  --accent-tint: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  --accent-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 16px 48px color-mix(in srgb, var(--accent) 22%, transparent);
+  /* marks that carry state (the active place, progress, focus) need 3:1; on paper the bright hues use their text tone */
+  --accent-mark: var(--accent);
+}
+.af[data-appearance="paper"], .af[data-appearance="paper"] [data-section] { --accent-mark: var(--accent-text); }
+
+/* ---------- 6. The merge: red flows from the logo's side into the section's colour ----------
+   The two colours meet side by side; they are never mixed into one, because red mixed with yellow
+   makes orange (the tasks colour) and red mixed with blue makes violet (the profile colour). */
+.af-atmosphere {
+  position: absolute; inset-inline: 0; top: 0; height: 540px; pointer-events: none; opacity: var(--atmosphere);
+  background:
+    radial-gradient(42% 90% at 100% -18%, var(--brand), transparent 70%),
+    radial-gradient(62% 100% at 34% -24%, var(--accent), transparent 72%);
+}
+.af[dir="ltr"] .af-atmosphere {
+  background:
+    radial-gradient(42% 90% at 0% -18%, var(--brand), transparent 70%),
+    radial-gradient(62% 100% at 66% -24%, var(--accent), transparent 72%);
+}
+.af-merge { display: block; height: 2px; background: linear-gradient(to left, var(--brand) 0%, var(--brand) 14%, var(--accent) 52%, var(--accent) 100%); }
+.af[dir="ltr"] .af-merge { background: linear-gradient(to right, var(--brand) 0%, var(--brand) 14%, var(--accent) 52%, var(--accent) 100%); }
+/* an Arabic block inside an English page (the colour sheet) follows its own direction */
+.af[dir="rtl"] .af-merge { background: linear-gradient(to left, var(--brand) 0%, var(--brand) 14%, var(--accent) 52%, var(--accent) 100%); }
+.af[dir="rtl"] .af-atmosphere {
+  background:
+    radial-gradient(42% 90% at 100% -18%, var(--brand), transparent 70%),
+    radial-gradient(62% 100% at 34% -24%, var(--accent), transparent 72%);
+}
+
+/* ---------- 7. Resets (zero specificity, so components win) ---------- */
+.af :where(*, *::before, *::after) { box-sizing: border-box; }
+.af :where(h1, h2, h3, h4, p, figure, ul, ol, dl, dd, fieldset) { margin: 0; padding: 0; }
+.af :where(fieldset) { border: 0; min-width: 0; }
+.af :where(ul, ol) { list-style: none; }
+.af :where(a) { color: inherit; text-decoration: none; }
+.af :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.af :where(input, select, textarea) { font: inherit; color: inherit; }
+.af :where(img) { display: block; max-width: 100%; }
+.af :where(table) { border-collapse: collapse; width: 100%; }
+.af :focus-visible { outline: 2px solid var(--accent-mark); outline-offset: 2px; }
+
+/* ---------- 8. Type ---------- */
+.af-h1 { font-size: var(--t-h1); font-weight: 300; line-height: var(--lh-display); }
+.af-title { font-size: clamp(1.75rem, 1.5rem + .9vw, 2.25rem); font-weight: 400; line-height: 1.3; }
+.af-h2 { font-size: var(--t-title); font-weight: 500; line-height: var(--lh-tight); }
+.af-h3 { font-size: var(--t-body); font-weight: 600; line-height: var(--lh-snug); }
+/* tracking only for Latin: letter-spacing breaks the joins of Arabic letters */
+.af-h1:lang(en) { letter-spacing: -.035em; line-height: 1.05; }
+.af-h2:lang(en), .af-title:lang(en) { letter-spacing: -.015em; }
+.af-eyebrow { font-size: var(--t-caption); font-weight: 500; color: var(--accent-text); }
+.af-eyebrow:lang(en) { font-family: var(--font-slate); font-size: var(--t-slate); text-transform: uppercase; letter-spacing: .16em; }
+.af-slate { font-family: var(--font-slate); font-size: var(--t-slate); text-transform: uppercase; letter-spacing: .14em; }
+.af-num { font-family: var(--font-slate); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.af-muted { color: var(--text-2); }
+.af-faint { color: var(--text-3); }
+.af-small { font-size: var(--t-caption); }
+.af-micro { font-size: var(--t-micro); }
+.af-clamp-2, .af-clamp-3, .af-clamp-4 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+.af-clamp-2 { -webkit-line-clamp: 2; }  .af-clamp-3 { -webkit-line-clamp: 3; }  .af-clamp-4 { -webkit-line-clamp: 4; }
+.af-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 9. Glass: floating navigation only ---------- */
+.af-glass {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+          backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+  background-image: linear-gradient(to bottom, rgba(255,255,255, var(--glass-spec)) 0%, rgba(255,255,255,0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255, var(--glass-rim));
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .af-glass { background-color: var(--surface); background-image: none; box-shadow: none; }
+}
+
+/* ---------- 10. Page layout ---------- */
+.af-page { position: relative; min-height: 100%; overflow: hidden; }
+.af-body { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-start; }
+.af-main { flex: 999 1 560px; min-width: 0; padding: 20px 28px 72px 32px; display: flex; flex-direction: column; gap: 24px; }
+.af-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
+.af-col-main { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.af-col-side { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.af-stack { display: flex; flex-direction: column; gap: 12px; }
+.af-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.af-spread { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.af-panel { display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); }
+.af-panel--tint { background: var(--accent-tint); border-color: var(--accent-line); }
+.af-sep { height: 1px; background: var(--line); margin-block: 12px; }
+
+/* ---------- 11. Controls ---------- */
+.af-ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.af-ic--fill { fill: currentColor; stroke: none; }
+.af-ic--sm { width: 16px; height: 16px; }
+
+.af-logo { display: inline-flex; align-items: center; gap: 10px; height: var(--tap); padding-inline: 6px; font-size: 1.375rem; font-weight: 600; }
+.af-rec { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent), 0 0 18px var(--brand); }
+
+.af-iconbtn { position: relative; display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; color: var(--text); transition: background-color var(--fast) var(--ease); }
+.af-iconbtn:hover { background: var(--surface-2); }
+.af-dot { position: absolute; top: 9px; inset-inline-end: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 2px var(--canvas); }
+
+.af-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--tap); padding-inline: 18px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text); font-size: var(--t-caption); font-weight: 500; white-space: nowrap; transition: background-color var(--fast) var(--ease), transform var(--fast) var(--ease-bounce); }
+.af-btn:hover { background: var(--surface-3); }
+.af-btn:active { transform: scale(.97); }
+.af-btn--primary { background: var(--accent-fill); color: var(--on-accent); }
+.af-btn--primary:hover { background: var(--accent-fill); filter: brightness(1.06); }
+.af-btn--brand { background: var(--brand-fill); color: var(--on-brand); }
+.af-btn--brand:hover { background: var(--brand-fill); filter: brightness(1.06); }
+.af-btn--ghost { background: transparent; border: 1px solid var(--line-strong); }
+.af-btn--sm { height: 36px; padding-inline: 14px; }
+.af-btn[aria-pressed="true"] { background: var(--text); color: var(--text-inverse); }
+.af-btn[aria-pressed="true"] .af-ic { fill: currentColor; }
+.af-btn[aria-disabled="true"], .af-btn:disabled { background: var(--surface-2); color: var(--text-3); cursor: not-allowed; filter: none; transform: none; }
+
+.af-split { display: inline-flex; border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; }
+.af-split > button { display: inline-flex; align-items: center; gap: 8px; height: var(--tap); padding-inline: 16px; font-size: var(--t-caption); font-weight: 500; transition: background-color var(--fast) var(--ease); }
+.af-split > button:hover { background: var(--surface-3); }
+.af-split > button + button { border-inline-start: 1px solid var(--line-strong); }
+.af-split > button[aria-pressed="true"] .af-ic { fill: currentColor; }
+
+.af-chip { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding-inline: 16px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--text); font-size: var(--t-caption); font-weight: 500; white-space: nowrap; transition: background-color var(--fast) var(--ease); }
+.af-chip:hover { background: var(--surface-3); }
+.af-chip[aria-pressed="true"] { background: var(--text); color: var(--text-inverse); }
+
+.af-link { color: var(--accent-text); font-weight: 500; font-size: var(--t-caption); display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); }
+.af-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.af-search { display: flex; align-items: stretch; height: var(--tap); border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--surface); overflow: hidden; }
+.af-search:focus-within { outline: 2px solid var(--accent-mark); outline-offset: 1px; }
+.af-search input { flex: 1; min-width: 0; border: 0; background: transparent; padding-inline: 20px; font-size: var(--t-body); outline: none; }
+.af-search input::placeholder { color: var(--text-3); }
+.af-search button { display: grid; place-items: center; width: 64px; background: var(--surface-2); border-inline-start: 1px solid var(--line-strong); }
+.af-search button:hover { background: var(--surface-3); }
+
+/* forms */
+.af-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.af-label { font-size: var(--t-caption); font-weight: 500; }
+.af-label small { font-weight: 400; color: var(--text-3); }
+.af-help { font-size: var(--t-micro); color: var(--text-3); line-height: var(--lh-snug); }
+.af-input, .af-select, .af-textarea { width: 100%; min-height: var(--tap); padding: 10px 14px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font-size: var(--t-body); outline: none; transition: border-color var(--fast) var(--ease); }
+.af-textarea { min-height: 128px; resize: vertical; line-height: var(--lh-body); }
+.af-input::placeholder, .af-textarea::placeholder { color: var(--text-3); }
+.af-input:focus, .af-select:focus, .af-textarea:focus { border-color: var(--accent-mark); box-shadow: 0 0 0 3px var(--accent-soft); }
+.af-input[aria-invalid="true"], .af-textarea[aria-invalid="true"] { border-color: var(--danger); }
+.af-error { display: flex; align-items: center; gap: 6px; font-size: var(--t-micro); font-weight: 500; color: var(--danger); }
+.af-ok { display: flex; align-items: center; gap: 6px; font-size: var(--t-micro); font-weight: 500; color: var(--text-2); }
+.af-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.af-check { display: flex; align-items: flex-start; gap: 10px; font-size: var(--t-caption); cursor: pointer; }
+.af-check input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent-fill); flex: none; }
+.af-choice { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: var(--r-md); border: 1px solid var(--line-strong); background: var(--surface-2); cursor: pointer; transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease); }
+.af-choice:hover { border-color: var(--line-bright); }
+.af-choice[data-on="true"] { border-color: var(--accent-mark); background: var(--accent-tint); }
+.af-choice input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent-fill); flex: none; }
+.af-drop { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: var(--r-md); border: 1.5px dashed var(--line-bright); background: var(--surface-2); }
+.af-file { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2); }
+.af-filetag { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent-text); font-family: var(--font-slate); font-size: var(--t-slate); font-weight: 500; }
+.af-switch { position: relative; width: 44px; height: 26px; flex: none; border-radius: var(--r-pill); background: var(--surface-3); border: 1px solid var(--line-strong); transition: background-color var(--fast) var(--ease); }
+.af-switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-2); transition: inset-inline-start var(--base) var(--ease-bounce), background-color var(--fast) var(--ease); }
+.af-switch[aria-checked="true"] { background: var(--accent-fill); border-color: transparent; }
+.af-switch[aria-checked="true"]::after { inset-inline-start: 21px; background: var(--on-accent); }
+
+/* navigation */
+.af-nav-item { position: relative; display: flex; align-items: center; gap: 16px; min-height: var(--tap); padding-inline: 14px; border-radius: var(--r-sm); color: var(--text-2); transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
+.af-nav-item:hover { background: var(--surface-2); color: var(--text); }
+.af-nav-item[aria-current="page"] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.af-nav-item[aria-current="page"]::before { content: ""; position: absolute; inset-inline-start: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--accent-mark); }
+.af-count { margin-inline-start: auto; min-width: 22px; height: 22px; padding-inline: 6px; border-radius: var(--r-pill); background: var(--surface-3); color: var(--text); font-size: var(--t-micro); display: inline-grid; place-items: center; }
+.af-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.af-tab { position: relative; display: inline-flex; align-items: center; gap: 8px; height: var(--tap); color: var(--text-2); font-weight: 500; white-space: nowrap; transition: color var(--fast) var(--ease); }
+.af-tab:hover { color: var(--text); }
+.af-tab[aria-selected="true"], .af-tab[aria-current="page"] { color: var(--text); }
+.af-tab[aria-selected="true"]::after, .af-tab[aria-current="page"]::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent-mark); }
+.af-tabdot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+
+/* things */
+.af-avatar { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--surface-3); color: var(--text); font-size: var(--t-caption); font-weight: 600; }
+.af-avatar--lg { width: 56px; height: 56px; font-size: var(--t-title); }
+.af-state { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding-inline: 10px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text-2); font-size: var(--t-micro); font-weight: 500; white-space: nowrap; }
+.af-state svg { width: 14px; height: 14px; flex: none; }
+.af-state--on, .af-state[data-level="owner"], .af-state[data-level="manager"] { background: var(--accent-soft); color: var(--accent-text); }
+.af-state--danger { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface-2)); }
+.af-tag { display: inline-flex; align-items: center; height: 26px; padding-inline: 10px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); color: var(--text-2); font-size: var(--t-micro); white-space: nowrap; }
+.af-badge { display: inline-flex; align-items: center; padding: 0 6px; border: 1px solid var(--line-bright); border-radius: var(--r-xs); font-family: var(--font-slate); font-size: var(--t-slate); letter-spacing: .04em; line-height: 1.6; color: var(--text-2); }
+.af-progress { height: 6px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; }
+.af-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--accent-mark); }
+.af-list { display: flex; flex-direction: column; }
+.af-row { display: flex; align-items: center; gap: 14px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+.af-row:last-child { border-bottom: 0; }
+.af-banner { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 20px; border-radius: var(--r-lg); background: var(--accent-tint); border: 1px solid var(--accent-line); }
+.af-ai { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: var(--r-lg); border: 1px dashed var(--accent-line); background: var(--surface); }
+.af-th { font-size: var(--t-micro); font-weight: 500; color: var(--text-3); text-align: start; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.af-td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: var(--t-caption); }
+/* a place kept for the section's character, to be drawn by hand */
+.af-charslot { display: grid; place-items: center; flex: none; border-radius: 46% 54% 52% 48% / 54% 46% 54% 46%; border: 2px dashed var(--accent-line); background: var(--accent-soft); color: var(--text-3); font-size: var(--t-micro); text-align: center; line-height: var(--lh-snug); padding: 12px; }
+
+/* cards of films */
+.af-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.af-thumb { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-md); overflow: hidden; background: var(--surface-2); }
+.af-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--slow) var(--ease-liquid); }
+.af-card:hover .af-thumb img { transform: scale(1.035); }
+.af-stamp { position: absolute; display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: var(--r-xs); background: rgba(6,6,8,.78); color: #f3f3f5; font-size: var(--t-micro); font-weight: 500; line-height: 1.7; }
+.af-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 40px 16px; }
+
+/* film page */
+.af-player { position: relative; aspect-ratio: 16 / 9; border-radius: var(--r-lg); overflow: hidden; background: var(--canvas-deep); border: 1px solid var(--line); }
+.af-player img { width: 100%; height: 100%; object-fit: cover; }
+.af-play { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-fill); color: var(--on-accent); box-shadow: var(--accent-glow); transition: transform var(--fast) var(--ease-bounce); }
+.af-play:hover { transform: scale(1.06); }
+.af-play:active { transform: scale(.95); }
+.af-stars { position: relative; display: inline-flex; gap: 2px; color: var(--accent-text); }
+.af-star { position: relative; width: 18px; height: 18px; color: var(--line-bright); }
+.af-star > span { position: absolute; inset-block: 0; inset-inline-start: 0; overflow: hidden; color: var(--accent-text); }
+.af-rate > button { display: inline-grid; place-items: center; width: 30px; height: var(--tap); color: var(--text-3); transition: color var(--fast) var(--ease), transform var(--fast) var(--ease-bounce); }
+.af-rate > button:hover { transform: scale(1.12); color: var(--accent-text); }
+.af-rate > button[data-on="true"] { color: var(--accent-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .af, .af *, .af *::before, .af *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
